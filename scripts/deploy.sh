@@ -9,6 +9,7 @@ PUBLISH="_site"
 
 mkdir -p "$PUBLISH"
 cp index.html robots.txt sitemap.xml llms.txt "$PUBLISH/"
+cp 1717b033d8208f83d9472e61fb8cb245.txt "$PUBLISH/" # IndexNow key: public by design, must sit at the site root
 cp -r css js img "$PUBLISH/"
 
 echo "Staged $(du -sh "$PUBLISH" | cut -f1) into $PUBLISH/"
