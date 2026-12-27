@@ -951,7 +951,7 @@ body.is-ready .hero__tagline .word {
 .services__row-head--plain {
   cursor: default;
 }
-.services__row-head--plain:active {
+.services__row-head.services__row-head--plain:active {
   transform: none;
 }
 

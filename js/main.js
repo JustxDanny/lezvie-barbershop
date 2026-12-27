@@ -699,7 +699,7 @@
      ========================================================== */
   function initServiceRows() {
     document.querySelectorAll('.services__row').forEach(function (row) {
-      var btn = row.querySelector('.services__row-head');
+      var btn = row.querySelector('button.services__row-head');
       if (!btn) return;
       btn.addEventListener('click', function () {
         var open = row.classList.toggle('is-open');
