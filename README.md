@@ -28,8 +28,15 @@ lives in hardcoded JS arrays and gets updated by editing code and redeploying:
 **Netlify CLI, not git-triggered.** A `git push` alone does not update the live site.
 
 ```bash
-netlify deploy --prod --dir=. --site=a63d409a-6a40-451c-a279-c1357487ec0c
+npm run deploy                                    # stage and publish
+bash scripts/deploy.sh --stage-only /tmp/lezvie   # only look at what would go live
 ```
+
+The script (`scripts/deploy.sh`) copies the public files into an empty `_site/`
+and publishes that folder. Never publish the repo folder itself (`--dir=.`): it
+also holds working notes and raw photos and videos that must stay private. A new
+file in the site root goes live only after it is added to the copy list in the
+script. First time on a machine: run `npx netlify link` once.
 
 ## Structure
 
