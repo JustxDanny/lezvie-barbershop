@@ -501,11 +501,22 @@
       el.removeAttribute('style');
 
       try {
+        /* The stock zoom buttons start 108 px down. A phone map is 160 px high,
+           so the minus button was cut and sat on the "open in Yandex Maps" button.
+           A short map gets the two small buttons at the top instead. */
+        var short = el.clientHeight < 220;
         var map = new ymaps.Map(el, {
           center: [lat, lon],
           zoom: 16,
-          controls: ['zoomControl']
+          controls: short ? [] : ['zoomControl']
         });
+        if (short) {
+          map.controls.add('zoomControl', {
+            size: 'small',
+            float: 'none',
+            position: { top: 10, left: 10 }
+          });
+        }
 
         map.geoObjects.add(new ymaps.Placemark([lat, lon], {
           balloonContent: address
