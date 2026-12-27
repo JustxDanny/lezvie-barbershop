@@ -712,6 +712,18 @@ html.js body.is-ready .hero__content::after {
   to   { transform: scaleX(1); }
 }
 
+/* The search phrase is the H1; the slogan below keeps the visual lead */
+.hero__eyebrow {
+  font-family: var(--font-heading);
+  font-weight: 500;
+  font-size: clamp(0.85rem, 1.4vw, 1.05rem);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--color-gold, #C9A96E);
+  margin-bottom: 0.9rem;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.45);
+}
+
 .hero__tagline {
   font-family: var(--font-heading);
   font-weight: 600;
