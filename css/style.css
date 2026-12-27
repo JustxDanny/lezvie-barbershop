@@ -124,6 +124,11 @@ ul, ol {
   list-style: none;
 }
 
+/* Jumps without JS stop below the fixed header (initSmoothScroll does its own maths) */
+section[id] {
+  scroll-margin-top: var(--nav-height);
+}
+
 /* ---------- Selection ---------- */
 ::selection {
   background-color: var(--color-accent-fill);

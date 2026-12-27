@@ -576,7 +576,25 @@
   /* ==========================================================
      7. SMOOTH SCROLL
      ========================================================== */
+  /* Sections skipped by content-visibility report a placeholder height, so a
+     target measured through them is wrong and moves while we scroll to it.
+     Rendering them all settles the layout; the first paint, which is what
+     content-visibility is there for, is over by then. The containment it
+     brought along stays, so the sections paint exactly as before. */
+  function renderAllSections() {
+    if (!('contentVisibility' in document.documentElement.style)) return;
+    document.querySelectorAll('main > section:not(.hero)').forEach(function (section) {
+      section.style.contain = 'content';
+      section.style.contentVisibility = 'visible';
+    });
+  }
+
   function initSmoothScroll() {
+    window.addEventListener('load', function () {
+      if ('requestIdleCallback' in window) window.requestIdleCallback(renderAllSections, { timeout: 2000 });
+      else setTimeout(renderAllSections, 500);
+    });
+
     document.querySelectorAll('a[href^="#"]').forEach(function (link) {
       link.addEventListener('click', function (e) {
         var href = this.getAttribute('href');
@@ -589,6 +607,7 @@
         var target = document.querySelector(href);
         if (target) {
           e.preventDefault();
+          renderAllSections(); // a click can come before the idle pass
           var offsetTop = target.getBoundingClientRect().top + window.scrollY - 72;
           window.scrollTo({ top: offsetTop, behavior: RM.matches ? 'auto' : 'smooth' });
         }
