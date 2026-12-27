@@ -921,11 +921,12 @@ body.is-ready .hero__tagline .word {
   border-radius: 2px;
 }
 
-/* Hover focuses one row — the rest fall back. Dim lives on the children so it
-   never fights the reveal engine's opacity transition on the row itself */
+/* Hover focuses one row that opens — the rest fall back. Price-only rows never
+   start it. Dim lives on the children so it never fights the reveal engine's
+   opacity transition on the row itself */
 @media (hover: hover) and (pointer: fine) {
-  .services__ledger:hover .services__row:not(:hover) .services__row-head,
-  .services__ledger:hover .services__row:not(:hover) .services__desc-wrap {
+  .services__ledger:has(button.services__row-head:hover, .services__desc-wrap:hover) .services__row:not(:hover) .services__row-head,
+  .services__ledger:has(button.services__row-head:hover, .services__desc-wrap:hover) .services__row:not(:hover) .services__desc-wrap {
     opacity: 0.4;
   }
 }
@@ -989,10 +990,12 @@ html.js .services__row:not(.is-open) .services__desc {
 }
 
 /* 0.05s delay — row hover → number brighten reads cause → effect */
-.services__row-head:hover .services__number {
-  opacity: 1;
-  transform: translateY(-2px);
-  transition-delay: 0.05s;
+@media (hover: hover) and (pointer: fine) {
+  button.services__row-head:hover .services__number {
+    opacity: 1;
+    transform: translateY(-2px);
+    transition-delay: 0.05s;
+  }
 }
 
 .services__name {
@@ -1005,8 +1008,10 @@ html.js .services__row:not(.is-open) .services__desc {
   transition: color 0.4s var(--ease-smooth);
 }
 
-.services__row-head:hover .services__name {
-  color: var(--color-gold-light);
+@media (hover: hover) and (pointer: fine) {
+  button.services__row-head:hover .services__name {
+    color: var(--color-gold-light);
+  }
 }
 
 /* Dotted gold leader — draws itself toward the price when the row lands */
