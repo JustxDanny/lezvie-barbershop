@@ -757,8 +757,8 @@
   /* ==========================================================
      7b. GOAL TRACKING: delegated clicks -> Metrica reachGoal.
      Inert until window.LEZVIE_METRICA_ID is set (the Metrica
-     snippet stays commented out in index.html until Daniel
-     supplies the counter id). Never throws when Metrica is absent.
+     snippet stays commented out in index.html until there
+     is a counter id). Never throws when Metrica is absent.
      ========================================================== */
   function initGoalTracking() {
     var METRICA_ID = window.LEZVIE_METRICA_ID || null;

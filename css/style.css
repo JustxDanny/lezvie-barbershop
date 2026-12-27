@@ -2053,7 +2053,7 @@ html.js .locations__card[data-animate].visible:active {
 }
 
 .locations__map {
-  min-height: 200px; /* -20% per Daniel */
+  min-height: 200px;
   background-color: #2A2421;
 }
 
