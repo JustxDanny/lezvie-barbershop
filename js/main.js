@@ -292,29 +292,58 @@
   function initBurger() {
     if (!navBurger || !navMenu) return;
 
-    function closeMenu() {
-      navMenu.classList.remove('open');
-      navBurger.classList.remove('active');
-      navBurger.setAttribute('aria-expanded', 'false');
-      document.body.classList.remove('menu-open'); /* hides the sticky CTA bar */
-      document.body.style.overflow = '';
+    var backdrop   = document.getElementById('navBackdrop');
+    var behind     = document.querySelectorAll('main, .footer');
+    var items      = Array.prototype.slice.call(navMenu.querySelectorAll('.nav__link, .nav__cta'));
+    var focusables = [navBurger].concat(items); // the burger is the close button
+    var labelOpen  = navBurger.getAttribute('aria-label');
+    var labelClose = navBurger.getAttribute('data-label-close') || labelOpen;
+
+    function isOpen() { return navMenu.classList.contains('open'); }
+
+    function setMenu(open) {
+      navMenu.classList.toggle('open', open);
+      navBurger.classList.toggle('active', open);
+      navBurger.setAttribute('aria-expanded', String(open));
+      navBurger.setAttribute('aria-label', open ? labelClose : labelOpen);
+      document.body.classList.toggle('menu-open', open); /* shows the backdrop, hides the sticky CTA bar */
+      document.body.style.overflow = open ? 'hidden' : '';
+      Array.prototype.forEach.call(behind, function (el) {
+        if (open) el.setAttribute('inert', '');
+        else el.removeAttribute('inert');
+      });
+      // On open too: Safari does not focus a button on tap
+      navBurger.focus({ preventScroll: true });
     }
 
-    navBurger.addEventListener('click', function () {
-      var isOpen = navMenu.classList.toggle('open');
-      navBurger.classList.toggle('active', isOpen);
-      navBurger.setAttribute('aria-expanded', String(isOpen));
-      document.body.classList.toggle('menu-open', isOpen);
-      document.body.style.overflow = isOpen ? 'hidden' : '';
+    function closeMenu() { if (isOpen()) setMenu(false); }
+
+    navBurger.addEventListener('click', function () { setMenu(!isOpen()); });
+    items.forEach(function (link) { link.addEventListener('click', closeMenu); });
+    if (backdrop) backdrop.addEventListener('click', closeMenu);
+
+    // The header bar stays above the backdrop, a tap on it counts as outside too
+    if (nav) nav.addEventListener('click', function (e) {
+      if (!navMenu.contains(e.target) && !navBurger.contains(e.target)) closeMenu();
     });
 
-    navMenu.querySelectorAll('.nav__link, .nav__cta').forEach(function (link) {
-      link.addEventListener('click', closeMenu);
-    });
+    // From 768 up there is no burger to close it with (tablet turned sideways)
+    window.addEventListener('resize', function () {
+      if (window.innerWidth >= 768) closeMenu();
+    }, { passive: true });
 
-    // Close on escape
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && navMenu.classList.contains('open')) closeMenu();
+      if (!isOpen()) return;
+      if (e.key === 'Escape') { closeMenu(); return; }
+      if (e.key !== 'Tab') return;
+
+      // Focus goes round the burger and the menu, never to the page behind
+      var idx  = focusables.indexOf(document.activeElement);
+      var last = focusables.length - 1;
+      e.preventDefault();
+      var next = e.shiftKey ? (idx <= 0 ? last : idx - 1)
+                            : (idx === last ? 0 : idx + 1);
+      focusables[next].focus();
     });
   }
 

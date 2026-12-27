@@ -665,7 +665,7 @@
     <div class="nav__inner">
       <a href="#hero" class="nav__logo">ЛЕЗВИЕ</a>
 
-      <button class="nav__burger" id="navBurger" aria-label="Открыть меню" aria-expanded="false">
+      <button class="nav__burger" id="navBurger" aria-label="Открыть меню" data-label-close="Закрыть" aria-expanded="false">
         <span></span>
         <span></span>
         <span></span>
@@ -681,6 +681,8 @@
     </div>
     <span class="nav__progress" aria-hidden="true"></span>
   </header>
+  <!-- Outside the header on purpose: its blur would shrink a fixed layer to the header's own box -->
+  <div class="nav-backdrop" id="navBackdrop"></div>
 
   <!-- ====== STICKY MOBILE CTA BAR: visible from first paint below 768, no scroll gate ====== -->
   <div class="sticky-cta" role="navigation" aria-label="Быстрые действия">

@@ -569,6 +569,12 @@ html.js body.is-ready .nav {
 .nav__burger.active span:nth-child(2) { opacity: 0; transform: scaleX(0.4); }
 .nav__burger.active span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 
+/* Dark layer behind the open phone menu: catches the tap that closes it.
+   Shown below 768 only, see RESPONSIVE */
+.nav-backdrop {
+  display: none;
+}
+
 /* Scroll progress razor line — position feedback, stays under RM */
 .nav__progress {
   position: absolute;
@@ -2584,6 +2590,25 @@ html.js .cta__social[aria-disabled="true"][data-animate].visible {
 
   .nav__burger {
     display: flex;
+  }
+
+  .nav-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 990; /* over the page and the sticky bar, under the header that holds the menu */
+    background-color: rgba(15, 13, 11, 0.7);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity    0.25s var(--ease-in),
+      visibility 0s 0.25s;
+  }
+
+  body.menu-open .nav-backdrop {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity var(--t-modal) var(--ease-out);
   }
 
   .nav__menu {
