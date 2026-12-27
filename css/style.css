@@ -606,6 +606,7 @@ html.js body.is-ready .nav {
   position: relative;
   width: 100%;
   height: 100vh;
+  height: 100svh; /* phones: the part above the browser toolbar */
   min-height: 600px;
   display: flex;
   align-items: center;
@@ -2373,7 +2374,7 @@ html.js .cta__social[aria-disabled="true"][data-animate].visible {
   color: var(--color-gold-light);
 }
 
-@media (max-width: 768px) {
+@media (max-width: 767px) {
   /* the mobile CTA block carries its own reviews link below the fold buttons */
   .hero__reviews-link {
     display: none;
@@ -2394,7 +2395,7 @@ html.js .cta__social[aria-disabled="true"][data-animate].visible {
   display: none;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 767px) {
   .hero__mobile-cta {
     display: block;
     margin-top: 1.75rem;
@@ -2460,13 +2461,13 @@ html.js .cta__social[aria-disabled="true"][data-animate].visible {
 
 /* ============================================================
    STICKY MOBILE CTA BAR: fixed bottom, visible from first paint
-   at <= 768, hidden while the burger menu is open.
+   below 768, hidden while the burger menu is open.
    ============================================================ */
 .sticky-cta {
   display: none;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 767px) {
   .sticky-cta {
     display: flex;
     position: fixed;
