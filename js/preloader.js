@@ -102,26 +102,30 @@
        full res on load, 1.9MB of below-the-fold weight the visitor
        never asked for, and it blew the page-weight budget. Track only
        what actually loads above the fold; gallery/barber portraits keep
-       their real loading="lazy" behaviour untouched. */
-    var ASSETS = [
-      { src: 'img/hero-1-768.webp', w: 11 }
-    ];
+       their real loading="lazy" behaviour untouched. The hero is watched,
+       not fetched: a copy of its own here was one more download. */
+    var HERO_W = 16;  /* hero-1-1280.avif */
     var FONTS_W = 65; /* self-hosted Oswald + Lora, cyrillic subset */
 
-    var totalW = FONTS_W;
+    var totalW = FONTS_W + HERO_W;
     var loadedW = 0;
-    ASSETS.forEach(function (a) { totalW += a.w; });
+    var heroDone = false;
+
+    /* The <img> sits further down the page than this script, so look it up on
+       each frame. complete is also true after an error: a dead file must not
+       trap the visitor. */
+    function heroLoadedW() {
+      if (!heroDone) {
+        var im = document.querySelector('.hero__img');
+        heroDone = !!(im && im.complete);
+      }
+      return heroDone ? HERO_W : 0;
+    }
 
     var winLoaded = false;
     window.addEventListener('load', function () { winLoaded = true; });
 
     if (!demo) {
-      ASSETS.forEach(function (a) {
-        var im = new Image();
-        /* an error still counts as "done" — a dead file must not trap the visitor */
-        im.onload = im.onerror = function () { loadedW += a.w; };
-        im.src = a.src;
-      });
       if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
         document.fonts.ready.then(
           function () { loadedW += FONTS_W; },
@@ -140,7 +144,7 @@
         if (demoStart === null) demoStart = now;
         return Math.min(1, (now - demoStart) / DEMO_RAMP);
       }
-      return winLoaded ? 1 : Math.min(1, loadedW / totalW);
+      return winLoaded ? 1 : Math.min(1, (loadedW + heroLoadedW()) / totalW);
     }
 
     /* ---------- Display engine ---------- */

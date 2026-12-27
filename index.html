@@ -20,9 +20,10 @@
   <meta name="twitter:card" content="summary_large_image">
   <title>Барбершоп в Ижевске: мужская стрижка, борода, бритьё · ЛЕЗВИЕ</title>
 
-  <!-- Preload hero image (mirrors the <picture> srcset so the browser doesn't double-fetch) -->
-  <link rel="preload" as="image" href="img/hero-1-1280.webp"
-    imagesrcset="img/hero-1-480.webp 480w, img/hero-1-768.webp 768w, img/hero-1-1280.webp 1280w, img/hero-1-1920.webp 1920w"
+  <!-- Preload hero image: mirrors the first <source> of the <picture>, so the
+       browser doesn't double-fetch. Browsers without AVIF skip it by type. -->
+  <link rel="preload" as="image" type="image/avif" href="img/hero-1-1280.avif"
+    imagesrcset="img/hero-1-480.avif 480w, img/hero-1-768.avif 768w, img/hero-1-1280.avif 1280w, img/hero-1-1920.avif 1920w"
     imagesizes="100vw" fetchpriority="high">
 
   <!-- Self-hosted Oswald + Lora (cyrillic + latin subsets, woff2 only),
