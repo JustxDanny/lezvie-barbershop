@@ -2691,6 +2691,14 @@ html.js .cta__social[aria-disabled="true"][data-animate].visible {
     font-size: 1rem;
   }
 
+  /* the link box is 34px tall: 6px more above and below makes a 45px tap area.
+     Rows are 57px apart, so the areas never meet. */
+  .nav__menu .nav__link::before {
+    content: '';
+    position: absolute;
+    inset: -6px 0;
+  }
+
   .nav__menu .nav__link::after {
     left: 0;
     transform: scaleX(0);
