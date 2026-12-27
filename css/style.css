@@ -947,6 +947,25 @@ body.is-ready .hero__tagline .word {
     transform 0.45s var(--ease-out-expo);
 }
 
+/* Price-only rows: nothing to open, so no pointer and no press */
+.services__row-head--plain {
+  cursor: default;
+}
+.services__row-head--plain:active {
+  transform: none;
+}
+
+/* Twelve services: tighter rows keep the list to about one screen and a half */
+.services__ledger .services__row-head {
+  padding-top: 1.05rem;
+  padding-bottom: 1.05rem;
+}
+
+/* A closed row must not leak the description's bottom padding, or rows look uneven */
+.services__row:not(.is-open):not(:focus-within):not(:hover) .services__desc {
+  padding-bottom: 0;
+}
+
 /* Press — the ledger's tactile beat */
 .services__row-head:active {
   transform: scale(0.995);
