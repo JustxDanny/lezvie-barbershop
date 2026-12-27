@@ -2001,6 +2001,13 @@ html.js .locations__card[data-animate].visible:active {
   transition-delay: 0s !important;
 }
 
+/* Grid children default to min-width auto, so wide content (the map canvas)
+   could push a column past its share of the card */
+.locations__info,
+.locations__map {
+  min-width: 0;
+}
+
 .locations__info {
   padding: 2.5rem;
   display: flex;

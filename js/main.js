@@ -462,19 +462,28 @@
       var lon     = parseFloat(el.getAttribute('data-lon'));
       var address = el.getAttribute('data-address') || '';
 
-      var map = new ymaps.Map(el, {
-        center: [lat, lon],
-        zoom: 16,
-        controls: ['zoomControl']
-      });
+      /* The fallback text and its inline styles must go before the map measures
+         the box, or the address stays beside the map and pushes it aside */
+      el.textContent = '';
+      el.removeAttribute('style');
 
-      map.geoObjects.add(new ymaps.Placemark([lat, lon], {
-        balloonContent: address
-      }, {
-        preset: 'islands#darkOrangeIcon'
-      }));
+      try {
+        var map = new ymaps.Map(el, {
+          center: [lat, lon],
+          zoom: 16,
+          controls: ['zoomControl']
+        });
 
-      map.behaviors.disable('scrollZoom');
+        map.geoObjects.add(new ymaps.Placemark([lat, lon], {
+          balloonContent: address
+        }, {
+          preset: 'islands#darkOrangeIcon'
+        }));
+
+        map.behaviors.disable('scrollZoom');
+      } catch (err) {
+        fallback(el); // no map after all: put the address back
+      }
     }
 
     function whenReady() {
