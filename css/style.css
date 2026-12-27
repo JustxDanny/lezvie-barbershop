@@ -1445,7 +1445,12 @@ html.js [data-animate="curtain"].visible .barbers__name {
 .reviews__track {
   position: relative;
   flex: 1;
+  min-width: 0;
   min-height: 220px;
+  /* Every review sits in this one cell, so the tallest one sets the height
+     and the page below never moves when the review changes */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .reviews__card {
@@ -1454,6 +1459,15 @@ html.js [data-animate="curtain"].visible .barbers__name {
   border-radius: 2px;
   padding: 2.5rem 2.75rem;
   text-align: center;
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  visibility: hidden;
+}
+
+.reviews__card--current {
+  visibility: visible;
 }
 
 .reviews__stars {
@@ -1470,6 +1484,7 @@ html.js [data-animate="curtain"].visible .barbers__name {
   line-height: 1.65;
   color: #EFEBE4;
   margin-bottom: 1.5rem;
+  overflow-wrap: break-word;
 }
 
 .reviews__meta {
