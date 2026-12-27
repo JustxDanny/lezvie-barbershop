@@ -966,7 +966,7 @@ body.is-ready .hero__tagline .word {
 }
 
 /* A closed row must not leak the description's bottom padding, or rows look uneven */
-html.js .services__row:not(.is-open):not(:focus-within):not(:hover) .services__desc {
+html.js .services__row:not(.is-open) .services__desc {
   padding-bottom: 0;
 }
 
@@ -1042,7 +1042,8 @@ html.js .services__row.visible .services__leader {
 
 /* Description — accordion via grid-rows. The one deliberate layout animation:
    an accordion IS a layout change; 0fr→1fr keeps it contained and smooth.
-   Opens on hover (fine pointers), tap/click (is-open), and keyboard focus. */
+   Only .is-open opens a row: it is what aria-expanded reports, so hover and
+   focus must not open one behind its back. */
 .services__desc-wrap {
   display: grid;
   grid-template-rows: 0fr;
@@ -1051,15 +1052,8 @@ html.js .services__row.visible .services__leader {
     opacity            0.45s var(--ease-smooth);
 }
 
-.services__row.is-open .services__desc-wrap,
-.services__row:focus-within .services__desc-wrap {
+.services__row.is-open .services__desc-wrap {
   grid-template-rows: 1fr;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .services__row:hover .services__desc-wrap {
-    grid-template-rows: 1fr;
-  }
 }
 
 .services__desc {
@@ -1078,17 +1072,9 @@ html.js .services__row.visible .services__leader {
     transform 0.45s var(--ease-out-expo) 0.08s;
 }
 
-.services__row.is-open .services__desc,
-.services__row:focus-within .services__desc {
+.services__row.is-open .services__desc {
   opacity: 1;
   transform: none;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .services__row:hover .services__desc {
-    opacity: 1;
-    transform: none;
-  }
 }
 
 /* No JS (or the preloader.js failsafe fired): nothing can open a row, so all are open */
