@@ -1584,6 +1584,34 @@ html.js [data-animate="curtain"].visible .barbers__name {
   gap: 0.75rem;
 }
 
+/* ---------- Tap area ----------
+   Small links keep their look and their place in the layout; an invisible
+   ::before stretches the clickable area to at least 44px. */
+.reviews__all,
+.locations__link,
+.cta__tel,
+.footer__phone,
+.hero__mobile-reviews {
+  position: relative;
+}
+
+.reviews__all::before,
+.locations__link::before,
+.cta__tel::before,
+.footer__phone::before,
+.hero__mobile-reviews::before {
+  content: '';
+  position: absolute;
+  inset: -12px 0; /* text lines here are 20 to 26px tall */
+}
+
+/* side by side with 20 to 24px between them, so there is room to widen too */
+.locations__link::before,
+.footer__phone::before { inset: -12px -8px; }
+
+/* phone numbers wrap onto two lines 24px apart: keep the areas from overlapping */
+.footer__phone::before { top: -10px; bottom: -10px; }
+
 @media (max-width: 640px) {
   .reviews__stage {
     gap: 0.6rem;
@@ -1592,9 +1620,16 @@ html.js [data-animate="curtain"].visible .barbers__name {
     padding: 2rem 1.5rem;
   }
   .reviews__arrow {
+    position: relative;
     width: 36px;
     height: 36px;
     font-size: 1.3rem;
+  }
+  /* 36px circle, 44px tap area: 34px inside the border + 5px each side */
+  .reviews__arrow::before {
+    content: '';
+    position: absolute;
+    inset: -5px;
   }
 }
 
@@ -2322,15 +2357,16 @@ html.js .cta__social[aria-disabled="true"][data-animate].visible {
 
 .footer__socials {
   display: flex;
-  gap: 1rem;
+  gap: 0.75rem; /* 44px targets: icons stay 56px apart, */
+  margin: -2px 0; /* and the row keeps its 40px height */
 }
 
 .footer__socials a {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   color: rgba(232, 228, 222, 0.72);
   transition:
     color     0.35s var(--ease-smooth),
@@ -2685,8 +2721,8 @@ html.js .cta__social[aria-disabled="true"][data-animate].visible {
   .lightbox__prev,
   .lightbox__next {
     font-size: 2.2rem;
-    min-width: 40px;
-    min-height: 40px;
+    min-width: 44px;
+    min-height: 44px;
   }
 }
 
