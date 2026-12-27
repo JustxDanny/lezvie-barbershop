@@ -20,6 +20,22 @@
   doc.classList.add('js');
   doc.classList.add('is-preloading');
 
+  /* Failsafe: every hidden-until-JS state in style.css hangs off html.js, and
+     only main.js resolves it. If main.js never reports in (blocked, dropped,
+     syntax error in an old browser), drop the class and the page reads as
+     plain HTML. Deferred scripts run before DOMContentLoaded, so a failed
+     main.js is known right there; the timer covers one that stalls, because
+     a stalled deferred script holds DOMContentLoaded back too. */
+  var FAILSAFE_MS = 3000;
+  function releaseIfMainIsMissing() {
+    if (window.__lezvieMainReady || window.__lezvieReleased) return;
+    window.__lezvieReleased = true; /* a late main.js must not hide the page again */
+    doc.classList.remove('js');
+    doc.classList.remove('is-preloading');
+  }
+  document.addEventListener('DOMContentLoaded', releaseIfMainIsMissing);
+  window.setTimeout(releaseIfMainIsMissing, FAILSAFE_MS);
+
   var root = document.getElementById('preloader');
   if (!root) { doc.classList.remove('is-preloading'); return; }
 

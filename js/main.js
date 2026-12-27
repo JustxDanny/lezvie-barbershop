@@ -6,8 +6,11 @@
 (function () {
   'use strict';
 
-  /* All new hidden states are scoped under html.js — no-JS never hides content */
-  document.documentElement.classList.add('js');
+  /* All new hidden states are scoped under html.js — no-JS never hides content.
+     If the failsafe in preloader.js already released the page (this file came
+     too late), what the visitor is reading must not be hidden again. */
+  var RELEASED = !!window.__lezvieReleased;
+  if (!RELEASED) document.documentElement.classList.add('js');
 
   /* No @property (Safari <16.4) — border beam degrades to a static gold border */
   if (!('CSSPropertyRule' in window)) {
@@ -66,9 +69,15 @@
     }
   }
 
+  /* No reveal possible: show the content without the animation */
+  function showNow(nodes) {
+    Array.prototype.forEach.call(nodes, function (el) { el.classList.add('visible'); });
+  }
+
   /* Observe nodes, grouped by data-io threshold override (shared observer per threshold) */
   function observeReveals(nodes) {
     if (!nodes || !nodes.length) return;
+    if (!('IntersectionObserver' in window)) { showNow(nodes); return; }
     var groups = {};
     Array.prototype.forEach.call(nodes, function (el) {
       applyRevealDelay(el);
@@ -128,7 +137,7 @@
 
   /* Scroll-triggered splits: [data-split="words|chars"] — .split unlocks the parent */
   function initSplitReveal() {
-    if (RM.matches) return; // blocks reveal whole — CSS kill-switch keeps them visible
+    if (RM.matches || RELEASED) return; // blocks reveal whole — CSS kill-switch keeps them visible
     document.querySelectorAll('[data-split]').forEach(function (el) {
       if (el.classList.contains('split')) return;
       splitElement(el, el.getAttribute('data-split'));
@@ -139,7 +148,7 @@
   /* Hero tagline keeps its keyframe animation path (wordReveal stagger) */
   function initHeroTagline() {
     if (!heroTagline) return;
-    if (RM.matches) return; // reveals as a whole block
+    if (RM.matches || RELEASED) return; // reveals as a whole block
 
     var spans = splitElement(heroTagline, 'words');
     spans.forEach(function (span, i) {
@@ -701,6 +710,7 @@
     document.querySelectorAll('.services__row').forEach(function (row) {
       var btn = row.querySelector('button.services__row-head');
       if (!btn) return;
+      if (RELEASED) { btn.setAttribute('aria-expanded', 'true'); return; } // CSS keeps them all open
       btn.addEventListener('click', function () {
         var open = row.classList.toggle('is-open');
         btn.setAttribute('aria-expanded', String(open));
@@ -712,7 +722,7 @@
      the final value, so no-JS and RM both show it untouched. */
   function initPriceTickers() {
     var prices = document.querySelectorAll('.services__price[data-ticker]');
-    if (!prices.length) return;
+    if (!prices.length || RELEASED) return; // already on screen, do not count again
 
     function run(el) {
       var target = parseInt(el.getAttribute('data-ticker'), 10);
@@ -804,26 +814,42 @@
   /* ==========================================================
      INIT
      ========================================================== */
+  /* One broken step must not take the rest of the page down with it */
+  function runStep(step, onFail) {
+    try {
+      step();
+    } catch (err) {
+      if (window.console && console.error) console.error('[lezvie] init step failed:', step.name, err);
+      if (onFail) onFail();
+    }
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
-    initHeroTagline();
-    initSplitReveal();
-    initNav();
-    initScrollSpy();
-    initBurger();
-    initNavCtaShine();
-    initScrollAnimations();
-    initParallax();
-    initSmoothScroll();
-    initMagnetic();
-    initRipple();
-    initCtaShimmer();
-    initSpotlight();
-    initBeamPause();
-    initServiceRows();
-    initPriceTickers();
-    initMaps();
-    initGoalTracking();
-    revealBody();
+    runStep(initHeroTagline);
+    runStep(initSplitReveal);
+    runStep(initNav);
+    runStep(initScrollSpy);
+    runStep(initBurger);
+    runStep(initNavCtaShine);
+    runStep(initScrollAnimations, function () {
+      showNow(document.querySelectorAll('[data-animate]'));
+    });
+    runStep(initParallax);
+    runStep(initSmoothScroll);
+    runStep(initMagnetic);
+    runStep(initRipple);
+    runStep(initCtaShimmer);
+    runStep(initSpotlight);
+    runStep(initBeamPause);
+    runStep(initServiceRows);
+    runStep(initPriceTickers);
+    runStep(initMaps);
+    runStep(initGoalTracking);
+    runStep(revealBody);
   });
+
+  /* Last line on purpose: tells the failsafe in preloader.js that this file
+     parsed, ran to the end and will reveal the page itself */
+  window.__lezvieMainReady = true;
 
 })();

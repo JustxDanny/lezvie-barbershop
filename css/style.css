@@ -962,7 +962,7 @@ body.is-ready .hero__tagline .word {
 }
 
 /* A closed row must not leak the description's bottom padding, or rows look uneven */
-.services__row:not(.is-open):not(:focus-within):not(:hover) .services__desc {
+html.js .services__row:not(.is-open):not(:focus-within):not(:hover) .services__desc {
   padding-bottom: 0;
 }
 
@@ -1085,6 +1085,16 @@ html.js .services__row.visible .services__leader {
     opacity: 1;
     transform: none;
   }
+}
+
+/* No JS (or the preloader.js failsafe fired): nothing can open a row, so all are open */
+html:not(.js) .services__desc-wrap {
+  grid-template-rows: 1fr;
+}
+
+html:not(.js) .services__desc {
+  opacity: 1;
+  transform: none;
 }
 
 .services__row--birthday .services__number {
