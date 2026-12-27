@@ -82,8 +82,12 @@
     Array.prototype.forEach.call(nodes, function (el) {
       applyRevealDelay(el);
       var t = parseFloat(el.getAttribute('data-io')) || 0.12;
-      if (!groups[t]) groups[t] = makeRevealObserver(t);
-      groups[t].observe(el);
+      /* The page ends with the footer: its last lines can never climb past the
+         default 60px bottom inset, so they would stay hidden for good */
+      var margin = el.closest('.footer') ? '0px' : undefined;
+      var key = t + '|' + margin;
+      if (!groups[key]) groups[key] = makeRevealObserver(t, margin);
+      groups[key].observe(el);
     });
   }
 
