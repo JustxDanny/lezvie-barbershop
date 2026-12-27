@@ -75,6 +75,7 @@
 
 html {
   scroll-behavior: smooth;
+  scrollbar-gutter: stable; /* locking the scroll must not move the page sideways */
   -webkit-text-size-adjust: 100%;
   text-rendering: optimizeLegibility;
 }
@@ -1800,14 +1801,15 @@ html.js .gallery__item-inner[data-animate="zoom-in"] {
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   display: grid;
+  /* A definite cell: against an auto row the image's max-height never applies */
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
   padding: 5rem 5rem;
   cursor: zoom-out;
   opacity: 0;
   visibility: hidden;
-  transition:
-    opacity    var(--t-modal) var(--ease-out),
-    visibility var(--t-modal) var(--ease-out);
+  /* visibility flips at once on open: a box that is still hidden cannot take focus */
+  transition: opacity var(--t-modal) var(--ease-out);
 }
 
 /* Close — exits faster on --ease-in; visibility flips after the fade */

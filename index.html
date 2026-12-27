@@ -993,14 +993,6 @@
     <div class="gallery__grid" id="galleryGrid">
       <!-- Rendered by js/gallery.js -->
     </div>
-
-    <!-- Lightbox -->
-    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Просмотр фото">
-      <button class="lightbox__close" aria-label="Закрыть">&times;</button>
-      <img class="lightbox__img" id="lightboxImg" alt="Фото галереи">
-      <button class="lightbox__prev" aria-label="Предыдущее фото">&#8249;</button>
-      <button class="lightbox__next" aria-label="Следующее фото">&#8250;</button>
-    </div>
   </section>
 
   <!-- ====== LOCATIONS ====== -->
@@ -1105,6 +1097,15 @@
       <p class="footer__copy" data-animate="fade-up" data-delay="0.33">&copy; 2026 ЛЕЗВИЕ. Ижевск</p>
     </div>
   </footer>
+
+  <!-- ====== LIGHTBOX: a direct child of body on purpose. A section with
+       content-visibility would become the box this fixed overlay is measured from. ====== -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Просмотр фото">
+    <button class="lightbox__close" aria-label="Закрыть">&times;</button>
+    <img class="lightbox__img" id="lightboxImg" alt="Фото галереи">
+    <button class="lightbox__prev" aria-label="Предыдущее фото">&#8249;</button>
+    <button class="lightbox__next" aria-label="Следующее фото">&#8250;</button>
+  </div>
 
   <!-- Yandex Maps API loads on demand, from main.js, when #locations
        nears the viewport (IntersectionObserver, rootMargin 200px). No

@@ -222,7 +222,8 @@
     lightboxImg = document.getElementById('lightboxImg');
     if (!lightboxEl || !lightboxImg) return;
 
-    lastFocus = document.activeElement;
+    // The tile itself: Safari does not focus an element on tap
+    lastFocus = (gridEl && gridEl.children[index]) || document.activeElement;
     currentIndex = index;
     // Clear any stuck WAAPI fills from a previous session's failed swap
     if (lightboxImg.getAnimations) {
@@ -239,14 +240,14 @@
     preload(currentImages[(currentIndex - 1 + n) % n].src);
 
     var closeBtn = lightboxEl.querySelector('.lightbox__close');
-    if (closeBtn) closeBtn.focus();
+    if (closeBtn) closeBtn.focus({ preventScroll: true });
   }
 
   function closeLightbox() {
     if (!lightboxEl) return;
     lightboxEl.classList.remove('active');
     document.body.style.overflow = '';
-    if (lastFocus && lastFocus.focus) lastFocus.focus();
+    if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
   }
 
   function step(dir) {
