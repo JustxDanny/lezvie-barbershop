@@ -447,7 +447,7 @@
       el.style.alignItems     = 'center';
       el.style.justifyContent = 'center';
       el.style.fontFamily     = 'var(--font-body)';
-      el.style.color          = 'var(--color-text-muted)';
+      el.style.color          = 'rgba(232, 228, 222, 0.72)';
       el.style.fontSize       = '0.9rem';
       el.style.padding        = '1rem';
       el.style.textAlign      = 'center';

@@ -13,8 +13,10 @@
   --color-text:       #2A2724;
   --color-text-muted: #6E6863;
 
-  /* Accent — richer copper */
-  --color-accent:       #B8653C;
+  /* Accent — richer copper. Two shades, because one cannot pass 4.5:1 both as
+     text on the dark sections and as a fill under white text */
+  --color-accent:       #C16C42; /* text, icons, lines on dark: 4.6 and up */
+  --color-accent-fill:  #B06139; /* buttons under white text: 4.55 */
   --color-accent-hover: #9E4E2A;
   --color-accent-soft:  rgba(184, 101, 60, 0.12);
 
@@ -123,8 +125,8 @@ ul, ol {
 
 /* ---------- Selection ---------- */
 ::selection {
-  background-color: var(--color-accent);
-  color: var(--color-bg-light);
+  background-color: var(--color-accent-fill);
+  color: #fff;
 }
 
 /* ---------- Focus ring — no animation, instant ---------- */
@@ -486,7 +488,7 @@ html.js body.is-ready .nav {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   padding: 10px 24px;
-  background-color: var(--color-accent);
+  background-color: var(--color-accent-fill);
   color: #fff;
   border-radius: 2px;
   transition:
@@ -1375,7 +1377,7 @@ html.js [data-animate="curtain"].visible .barbers__name {
   font-family: var(--font-body);
   font-style: italic;
   font-size: 0.95rem;
-  color: rgba(232, 228, 222, 0.5);
+  color: rgba(232, 228, 222, 0.55);
   letter-spacing: 0.02em;
   max-width: 500px;
   margin: 0 auto;
@@ -2094,7 +2096,7 @@ html.js .cta__title:not(.visible) .char {
   letter-spacing: 0.15em;
   text-transform: uppercase;
   padding: 18px 56px;
-  background-color: var(--color-accent);
+  background-color: var(--color-accent-fill);
   color: #fff;
   min-height: 56px;
   border-radius: 2px;
@@ -2199,8 +2201,8 @@ html.js .cta__title:not(.visible) .char {
 
 .cta__social:hover {
   color: #fff;
-  border-color: var(--color-accent);
-  background-color: var(--color-accent);
+  border-color: var(--color-accent-fill);
+  background-color: var(--color-accent-fill);
   transform: translateY(-3px) rotate(-3deg);
 }
 
@@ -2348,7 +2350,7 @@ html.js .cta__social[aria-disabled="true"][data-animate].visible {
 .footer__copy {
   font-family: var(--font-body);
   font-size: 0.85rem;
-  color: rgba(232, 228, 222, 0.5);
+  color: rgba(232, 228, 222, 0.55);
 }
 
 /* ============================================================
@@ -2406,7 +2408,7 @@ html.js .cta__social[aria-disabled="true"][data-animate].visible {
   width: 100%;
   min-height: 48px;
   padding: 12px 24px;
-  background-color: var(--color-accent);
+  background-color: var(--color-accent-fill);
   color: #fff;
   font-family: var(--font-heading);
   font-weight: 700;
@@ -2501,8 +2503,8 @@ html.js .cta__social[aria-disabled="true"][data-animate].visible {
 
 .sticky-cta__btn--primary {
   flex: 1.4;
-  background-color: var(--color-accent);
-  border-color: var(--color-accent);
+  background-color: var(--color-accent-fill);
+  border-color: var(--color-accent-fill);
   color: #fff;
   font-weight: 600;
   text-transform: uppercase;
