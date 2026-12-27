@@ -17,12 +17,18 @@
   <meta property="og:site_name" content="ЛЕЗВИЕ">
   <meta property="og:locale" content="ru_RU">
   <meta property="og:image" content="https://lezviebarbershop.ru/img/hero-1.jpg">
+  <meta property="og:image:width" content="1920">
+  <meta property="og:image:height" content="1280">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ЛЕЗВИЕ · Барбершоп в Ижевске">
+  <meta name="twitter:description" content="Три студии в Ижевске. Стрижка, борода, бритьё опасной бритвой. Ежедневно с 10:00 до 21:00.">
+  <meta name="twitter:image" content="https://lezviebarbershop.ru/img/hero-1.jpg">
   <title>Барбершоп в Ижевске: мужская стрижка, борода, бритьё · ЛЕЗВИЕ</title>
 
-  <!-- Preload hero image (mirrors the <picture> srcset so the browser doesn't double-fetch) -->
-  <link rel="preload" as="image" href="img/hero-1-1280.webp"
-    imagesrcset="img/hero-1-480.webp 480w, img/hero-1-768.webp 768w, img/hero-1-1280.webp 1280w, img/hero-1-1920.webp 1920w"
+  <!-- Preload hero image: mirrors the first <source> of the <picture>, so the
+       browser doesn't double-fetch. Browsers without AVIF skip it by type. -->
+  <link rel="preload" as="image" type="image/avif" href="img/hero-1-1280.avif"
+    imagesrcset="img/hero-1-480.avif 480w, img/hero-1-768.avif 768w, img/hero-1-1280.avif 1280w, img/hero-1-1920.avif 1920w"
     imagesizes="100vw" fetchpriority="high">
 
   <!-- Self-hosted Oswald + Lora (cyrillic + latin subsets, woff2 only),
@@ -55,8 +61,9 @@
       ],
       "sameAs": [
         "https://vk.com/lezvie_barbershop",
-        "https://www.instagram.com/lezvie_barbershop.izhevsk/",
-        "https://2gis.ru/izhevsk/firm/70000001038561940"
+        "https://2gis.ru/izhevsk/firm/70000001038561940",
+        "https://2gis.ru/izhevsk/firm/70000001090841492",
+        "https://2gis.ru/izhevsk/firm/70000001080320455"
       ],
       "areaServed": {
         "@type": "City",
@@ -119,8 +126,7 @@
       ],
       "sameAs": [
         "https://vk.com/lezvie_barbershop",
-        "https://www.instagram.com/lezvie_barbershop.izhevsk/",
-        "https://2gis.ru/izhevsk/firm/70000001038561940"
+        "https://2gis.ru/izhevsk/firm/70000001090841492"
       ],
       "hasOfferCatalog": {
         "@type": "OfferCatalog",
@@ -297,7 +303,6 @@
       ],
       "sameAs": [
         "https://vk.com/lezvie_barbershop",
-        "https://www.instagram.com/lezvie_barbershop.izhevsk/",
         "https://2gis.ru/izhevsk/firm/70000001038561940"
       ],
       "hasOfferCatalog": {
@@ -475,8 +480,7 @@
       ],
       "sameAs": [
         "https://vk.com/lezvie_barbershop",
-        "https://www.instagram.com/lezvie_barbershop.izhevsk/",
-        "https://2gis.ru/izhevsk/firm/70000001038561940"
+        "https://2gis.ru/izhevsk/firm/70000001080320455"
       ],
       "hasOfferCatalog": {
         "@type": "OfferCatalog",
@@ -634,7 +638,7 @@
        </script>
        <noscript><div><img src="https://mc.yandex.ru/watch/XXXXXXXX" style="position:absolute; left:-9999px;" alt=""></div></noscript>
 
-       3) Microsoft Clarity (optional). Uncomment once Daniel sends a
+       3) Microsoft Clarity (optional). Uncomment once there is a
           project id: session replay + heatmaps, free tier.
        CLARITY-PLACEHOLDER:
        <script type="text/javascript">
@@ -657,7 +661,7 @@
     <div class="nav__inner">
       <a href="#hero" class="nav__logo">ЛЕЗВИЕ</a>
 
-      <button class="nav__burger" id="navBurger" aria-label="Открыть меню" aria-expanded="false">
+      <button class="nav__burger" id="navBurger" aria-label="Открыть меню" data-label-close="Закрыть" aria-expanded="false">
         <span></span>
         <span></span>
         <span></span>
@@ -668,13 +672,15 @@
         <a href="#gallery" class="nav__link">Галерея</a>
         <a href="#locations" class="nav__link">Локации</a>
         <a href="#contact" class="nav__link">Контакты</a>
-        <a href="https://dikidi.net/g313100?p=0.sp" target="_blank" rel="noopener" class="nav__cta" data-goal="booking_click">Записаться</a>
+        <a href="https://dikidi.net/g313100?p=0.sp" rel="noopener" class="nav__cta" data-goal="booking_click">Записаться</a>
       </nav>
     </div>
     <span class="nav__progress" aria-hidden="true"></span>
   </header>
+  <!-- Outside the header on purpose: its blur would shrink a fixed layer to the header's own box -->
+  <div class="nav-backdrop" id="navBackdrop"></div>
 
-  <!-- ====== STICKY MOBILE CTA BAR: visible from first paint at <= 768, no scroll gate ====== -->
+  <!-- ====== STICKY MOBILE CTA BAR: visible from first paint below 768, no scroll gate ====== -->
   <div class="sticky-cta" role="navigation" aria-label="Быстрые действия">
     <a href="tel:+79127574848" class="sticky-cta__btn" data-goal="tel_click" aria-label="Позвонить">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8c1.4 2.8 3.8 5.2 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.4 0 .8-.2 1L6.6 10.8z"/></svg>
@@ -687,8 +693,8 @@
     <a href="https://dikidi.net/g313100?p=0.sp" rel="noopener" class="sticky-cta__btn sticky-cta__btn--primary" data-goal="booking_click">Записаться</a>
   </div>
 
+  <main>
   <!-- ====== HERO ====== -->
-  <!-- PLACEHOLDER -->
   <section class="hero" id="hero">
     <picture class="hero__bg">
       <source type="image/avif" srcset="img/hero-1-480.avif 480w, img/hero-1-768.avif 768w, img/hero-1-1280.avif 1280w, img/hero-1-1920.avif 1920w" sizes="100vw">
@@ -702,12 +708,10 @@
         Точность в каждом движении
       </p>
 
-      <!-- 2GIS rating unreadable from the public page without a browser session
-           (bot-check redirect): link only, no invented number. -->
       <a href="https://2gis.ru/izhevsk/firm/70000001038561940/tab/reviews" target="_blank" rel="noopener" class="hero__reviews-link" data-goal="reviews_click" data-animate="fade-in" data-delay="1.2">Отзывы на 2ГИС →</a>
 
       <!-- Mobile fold CTA: desktop already has the nav bar's "Записаться".
-           Visible only at <= 768 (see .hero__mobile-cta media query). -->
+           Visible only below 768 (see .hero__mobile-cta media query). -->
       <div class="hero__mobile-cta">
         <a href="https://dikidi.net/g313100?p=0.sp" rel="noopener" class="hero__mobile-book" data-goal="booking_click">Записаться онлайн</a>
         <p class="hero__mobile-meta">3 студии · ежедневно 10:00&ndash;21:00 · стрижка от 1000 ₽</p>
@@ -935,7 +939,6 @@
           </div>
           <span class="barbers__name">Мустафа</span>
         </div>
-        <!-- Duo from the IG story screenshot — swap for the original file when marketing sends it -->
         <div class="barbers__portrait" data-animate="curtain" data-delay="0.34" data-io="0.25">
           <div class="barbers__frame">
             <div class="barbers__img-wrap">
@@ -985,14 +988,6 @@
     <div class="gallery__grid" id="galleryGrid">
       <!-- Rendered by js/gallery.js -->
     </div>
-
-    <!-- Lightbox -->
-    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Просмотр фото">
-      <button class="lightbox__close" aria-label="Закрыть">&times;</button>
-      <img class="lightbox__img" id="lightboxImg" src="" alt="Фото галереи">
-      <button class="lightbox__prev" aria-label="Предыдущее фото">&#8249;</button>
-      <button class="lightbox__next" aria-label="Следующее фото">&#8250;</button>
-    </div>
   </section>
 
   <!-- ====== LOCATIONS ====== -->
@@ -1008,7 +1003,7 @@
             <p class="locations__hours">С 10:00 до 21:00, ежедневно</p>
             <div class="locations__links">
               <a href="https://yandex.ru/maps/?text=Ижевск%2C%20ул.%20Барышникова%2027" target="_blank" rel="noopener" class="locations__link" data-goal="route_click">Яндекс Карты</a>
-              <a href="https://2gis.ru/izhevsk/firm/70000001038561940" target="_blank" rel="noopener" class="locations__link" data-goal="route_click">2ГИС</a>
+              <a href="https://2gis.ru/izhevsk/firm/70000001090841492" target="_blank" rel="noopener" class="locations__link" data-goal="route_click">2ГИС</a>
             </div>
           </div>
           <div class="locations__map" id="map1" data-lat="56.87251" data-lon="53.29868" data-address="Ижевск, ул. Барышникова 27"></div>
@@ -1034,7 +1029,7 @@
             <p class="locations__hours">С 10:00 до 21:00, ежедневно</p>
             <div class="locations__links">
               <a href="https://yandex.ru/maps/?text=Ижевск%2C%20ул.%20Красноармейская%20164" target="_blank" rel="noopener" class="locations__link" data-goal="route_click">Яндекс Карты</a>
-              <a href="https://2gis.ru/izhevsk/firm/70000001038561940" target="_blank" rel="noopener" class="locations__link" data-goal="route_click">2ГИС</a>
+              <a href="https://2gis.ru/izhevsk/firm/70000001080320455" target="_blank" rel="noopener" class="locations__link" data-goal="route_click">2ГИС</a>
             </div>
           </div>
           <div class="locations__map" id="map3" data-lat="56.84555" data-lon="53.20970" data-address="Ижевск, ул. Красноармейская 164"></div>
@@ -1049,25 +1044,24 @@
       <h2 class="cta__title" data-animate="chars" data-split="chars" data-io="0.35">ТВОЙ ХОД</h2>
       <p class="cta__subtitle" data-animate="fade-up" data-delay="0.45">Выбери удобный способ связи</p>
 
-      <a href="https://dikidi.net/g313100?p=0.sp" target="_blank" rel="noopener" class="cta__button" data-magnetic data-goal="booking_click" data-animate="rise" data-delay="0.6">Записаться онлайн · 2 минуты</a>
+      <a href="https://dikidi.net/g313100?p=0.sp" rel="noopener" class="cta__button" data-magnetic data-goal="booking_click" data-animate="rise" data-delay="0.6">Записаться онлайн · 2 минуты</a>
       <a href="tel:+79127574848" class="cta__tel" data-goal="tel_click" data-animate="fade-up" data-delay="0.66">или позвони: +7 912 757-48-48</a>
 
       <div class="cta__socials">
         <a href="https://vk.com/lezvie_barbershop" target="_blank" rel="noopener" class="cta__social" aria-label="ВКонтакте" data-animate="rise" data-delay="0.7">
           <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="M15.684 0H8.316C1.592 0 0 1.592 0 8.316v7.368C0 22.408 1.592 24 8.316 24h7.368C22.408 24 24 22.408 24 15.684V8.316C24 1.592 22.408 0 15.684 0zm3.692 17.123h-1.744c-.66 0-.864-.525-2.05-1.727-1.033-1-1.49-1.135-1.744-1.135-.356 0-.458.102-.458.593v1.575c0 .424-.135.678-1.253.678-1.846 0-3.896-1.118-5.335-3.202C4.624 10.857 4 8.57 4 8.097c0-.254.102-.491.593-.491h1.744c.44 0 .61.203.78.678.847 2.456 2.27 4.607 2.862 4.607.22 0 .322-.102.322-.66V10.1c-.068-1.186-.695-1.287-.695-1.71 0-.203.17-.407.44-.407h2.744c.373 0 .508.203.508.644v3.473c0 .372.17.508.271.508.22 0 .407-.136.813-.542 1.253-1.406 2.15-3.574 2.15-3.574.119-.254.322-.491.762-.491h1.744c.525 0 .644.271.525.644-.22 1.017-2.354 4.031-2.354 4.031-.186.305-.254.44 0 .78.186.254.796.779 1.203 1.253.745.847 1.32 1.558 1.473 2.05.17.491-.085.745-.576.745z"/></svg>
         </a>
-        <a href="https://www.instagram.com/lezvie_barbershop.izhevsk/" target="_blank" rel="noopener" class="cta__social" aria-label="Instagram" data-animate="rise" data-delay="0.76">
-          <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
-        </a>
-        <a href="https://t.me/+79127574848" target="_blank" rel="noopener" class="cta__social" aria-label="Telegram" data-goal="tg_click" data-animate="rise" data-delay="0.82">
+        <a href="https://t.me/+79127574848" target="_blank" rel="noopener" class="cta__social" aria-label="Telegram" data-goal="tg_click" data-animate="rise" data-delay="0.76">
           <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="M11.944 0A12 12 0 000 12a12 12 0 0012 12 12 12 0 0012-12A12 12 0 0012 0h-.056zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 01.171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.479.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
         </a>
-        <a href="https://wa.me/79127574848" target="_blank" rel="noopener" class="cta__social" aria-label="WhatsApp" data-goal="wa_click" data-animate="rise" data-delay="0.88">
+        <a href="https://wa.me/79127574848" target="_blank" rel="noopener" class="cta__social" aria-label="WhatsApp" data-goal="wa_click" data-animate="rise" data-delay="0.82">
           <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
         </a>
       </div>
     </div>
   </section>
+
+  </main>
 
   <!-- ====== FOOTER ====== -->
   <footer class="footer">
@@ -1082,9 +1076,6 @@
         <a href="https://vk.com/lezvie_barbershop" target="_blank" rel="noopener" aria-label="ВКонтакте">
           <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M15.684 0H8.316C1.592 0 0 1.592 0 8.316v7.368C0 22.408 1.592 24 8.316 24h7.368C22.408 24 24 22.408 24 15.684V8.316C24 1.592 22.408 0 15.684 0zm3.692 17.123h-1.744c-.66 0-.864-.525-2.05-1.727-1.033-1-1.49-1.135-1.744-1.135-.356 0-.458.102-.458.593v1.575c0 .424-.135.678-1.253.678-1.846 0-3.896-1.118-5.335-3.202C4.624 10.857 4 8.57 4 8.097c0-.254.102-.491.593-.491h1.744c.44 0 .61.203.78.678.847 2.456 2.27 4.607 2.862 4.607.22 0 .322-.102.322-.66V10.1c-.068-1.186-.695-1.287-.695-1.71 0-.203.17-.407.44-.407h2.744c.373 0 .508.203.508.644v3.473c0 .372.17.508.271.508.22 0 .407-.136.813-.542 1.253-1.406 2.15-3.574 2.15-3.574.119-.254.322-.491.762-.491h1.744c.525 0 .644.271.525.644-.22 1.017-2.354 4.031-2.354 4.031-.186.305-.254.44 0 .78.186.254.796.779 1.203 1.253.745.847 1.32 1.558 1.473 2.05.17.491-.085.745-.576.745z"/></svg>
         </a>
-        <a href="https://www.instagram.com/lezvie_barbershop.izhevsk/" target="_blank" rel="noopener" aria-label="Instagram">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
-        </a>
         <a href="https://t.me/+79127574848" target="_blank" rel="noopener" aria-label="Telegram">
           <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M11.944 0A12 12 0 000 12a12 12 0 0012 12 12 12 0 0012-12A12 12 0 0012 0h-.056zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 01.171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.479.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
         </a>
@@ -1095,6 +1086,15 @@
       <p class="footer__copy" data-animate="fade-up" data-delay="0.33">&copy; 2026 ЛЕЗВИЕ. Ижевск</p>
     </div>
   </footer>
+
+  <!-- ====== LIGHTBOX: a direct child of body on purpose. A section with
+       content-visibility would become the box this fixed overlay is measured from. ====== -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Просмотр фото">
+    <button class="lightbox__close" aria-label="Закрыть">&times;</button>
+    <img class="lightbox__img" id="lightboxImg" alt="Фото галереи">
+    <button class="lightbox__prev" aria-label="Предыдущее фото">&#8249;</button>
+    <button class="lightbox__next" aria-label="Следующее фото">&#8250;</button>
+  </div>
 
   <!-- Yandex Maps API loads on demand, from main.js, when #locations
        nears the viewport (IntersectionObserver, rootMargin 200px). No

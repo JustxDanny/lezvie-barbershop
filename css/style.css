@@ -13,8 +13,10 @@
   --color-text:       #2A2724;
   --color-text-muted: #6E6863;
 
-  /* Accent — richer copper */
-  --color-accent:       #B8653C;
+  /* Accent — richer copper. Two shades, because one cannot pass 4.5:1 both as
+     text on the dark sections and as a fill under white text */
+  --color-accent:       #C16C42; /* text, icons, lines on dark: 4.6 and up */
+  --color-accent-fill:  #B06139; /* buttons under white text: 4.55 */
   --color-accent-hover: #9E4E2A;
   --color-accent-soft:  rgba(184, 101, 60, 0.12);
 
@@ -73,6 +75,7 @@
 
 html {
   scroll-behavior: smooth;
+  scrollbar-gutter: stable; /* locking the scroll must not move the page sideways */
   -webkit-text-size-adjust: 100%;
   text-rendering: optimizeLegibility;
 }
@@ -121,10 +124,15 @@ ul, ol {
   list-style: none;
 }
 
+/* Jumps without JS stop below the fixed header (initSmoothScroll does its own maths) */
+section[id] {
+  scroll-margin-top: var(--nav-height);
+}
+
 /* ---------- Selection ---------- */
 ::selection {
-  background-color: var(--color-accent);
-  color: var(--color-bg-light);
+  background-color: var(--color-accent-fill);
+  color: #fff;
 }
 
 /* ---------- Focus ring — no animation, instant ---------- */
@@ -351,7 +359,9 @@ html.js body.is-ready .nav {
   transform: none;
 }
 
-.nav--solid {
+/* Without html.js nothing adds .nav--solid on scroll, so the header is solid from the start */
+.nav--solid,
+html:not(.js) .nav {
   /* Matches the УСЛУГИ block (--color-dark-warm) — no white bar on scroll */
   background-color: rgba(21, 17, 14, 0.9);
   backdrop-filter: saturate(160%) blur(14px);
@@ -486,7 +496,7 @@ html.js body.is-ready .nav {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   padding: 10px 24px;
-  background-color: var(--color-accent);
+  background-color: var(--color-accent-fill);
   color: #fff;
   border-radius: 2px;
   transition:
@@ -566,6 +576,12 @@ html.js body.is-ready .nav {
 .nav__burger.active span:nth-child(2) { opacity: 0; transform: scaleX(0.4); }
 .nav__burger.active span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 
+/* Dark layer behind the open phone menu: catches the tap that closes it.
+   Shown below 768 only, see RESPONSIVE */
+.nav-backdrop {
+  display: none;
+}
+
 /* Scroll progress razor line — position feedback, stays under RM */
 .nav__progress {
   position: absolute;
@@ -604,6 +620,7 @@ html.js body.is-ready .nav {
   position: relative;
   width: 100%;
   height: 100vh;
+  height: 100svh; /* phones: the part above the browser toolbar */
   min-height: 600px;
   display: flex;
   align-items: center;
@@ -917,11 +934,12 @@ body.is-ready .hero__tagline .word {
   border-radius: 2px;
 }
 
-/* Hover focuses one row — the rest fall back. Dim lives on the children so it
-   never fights the reveal engine's opacity transition on the row itself */
+/* Hover focuses one row that opens — the rest fall back. Price-only rows never
+   start it. Dim lives on the children so it never fights the reveal engine's
+   opacity transition on the row itself */
 @media (hover: hover) and (pointer: fine) {
-  .services__ledger:hover .services__row:not(:hover) .services__row-head,
-  .services__ledger:hover .services__row:not(:hover) .services__desc-wrap {
+  .services__ledger:has(button.services__row-head:hover, .services__desc-wrap:hover) .services__row:not(:hover) .services__row-head,
+  .services__ledger:has(button.services__row-head:hover, .services__desc-wrap:hover) .services__row:not(:hover) .services__desc-wrap {
     opacity: 0.4;
   }
 }
@@ -962,7 +980,7 @@ body.is-ready .hero__tagline .word {
 }
 
 /* A closed row must not leak the description's bottom padding, or rows look uneven */
-.services__row:not(.is-open):not(:focus-within):not(:hover) .services__desc {
+html.js .services__row:not(.is-open) .services__desc {
   padding-bottom: 0;
 }
 
@@ -985,10 +1003,12 @@ body.is-ready .hero__tagline .word {
 }
 
 /* 0.05s delay — row hover → number brighten reads cause → effect */
-.services__row-head:hover .services__number {
-  opacity: 1;
-  transform: translateY(-2px);
-  transition-delay: 0.05s;
+@media (hover: hover) and (pointer: fine) {
+  button.services__row-head:hover .services__number {
+    opacity: 1;
+    transform: translateY(-2px);
+    transition-delay: 0.05s;
+  }
 }
 
 .services__name {
@@ -1001,8 +1021,10 @@ body.is-ready .hero__tagline .word {
   transition: color 0.4s var(--ease-smooth);
 }
 
-.services__row-head:hover .services__name {
-  color: var(--color-gold-light);
+@media (hover: hover) and (pointer: fine) {
+  button.services__row-head:hover .services__name {
+    color: var(--color-gold-light);
+  }
 }
 
 /* Dotted gold leader — draws itself toward the price when the row lands */
@@ -1038,7 +1060,8 @@ html.js .services__row.visible .services__leader {
 
 /* Description — accordion via grid-rows. The one deliberate layout animation:
    an accordion IS a layout change; 0fr→1fr keeps it contained and smooth.
-   Opens on hover (fine pointers), tap/click (is-open), and keyboard focus. */
+   Only .is-open opens a row: it is what aria-expanded reports, so hover and
+   focus must not open one behind its back. */
 .services__desc-wrap {
   display: grid;
   grid-template-rows: 0fr;
@@ -1047,15 +1070,8 @@ html.js .services__row.visible .services__leader {
     opacity            0.45s var(--ease-smooth);
 }
 
-.services__row.is-open .services__desc-wrap,
-.services__row:focus-within .services__desc-wrap {
+.services__row.is-open .services__desc-wrap {
   grid-template-rows: 1fr;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .services__row:hover .services__desc-wrap {
-    grid-template-rows: 1fr;
-  }
 }
 
 .services__desc {
@@ -1074,17 +1090,19 @@ html.js .services__row.visible .services__leader {
     transform 0.45s var(--ease-out-expo) 0.08s;
 }
 
-.services__row.is-open .services__desc,
-.services__row:focus-within .services__desc {
+.services__row.is-open .services__desc {
   opacity: 1;
   transform: none;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .services__row:hover .services__desc {
-    opacity: 1;
-    transform: none;
-  }
+/* No JS (or the preloader.js failsafe fired): nothing can open a row, so all are open */
+html:not(.js) .services__desc-wrap {
+  grid-template-rows: 1fr;
+}
+
+html:not(.js) .services__desc {
+  opacity: 1;
+  transform: none;
 }
 
 .services__row--birthday .services__number {
@@ -1365,7 +1383,7 @@ html.js [data-animate="curtain"].visible .barbers__name {
   font-family: var(--font-body);
   font-style: italic;
   font-size: 0.95rem;
-  color: rgba(232, 228, 222, 0.5);
+  color: rgba(232, 228, 222, 0.55);
   letter-spacing: 0.02em;
   max-width: 500px;
   margin: 0 auto;
@@ -1431,7 +1449,12 @@ html.js [data-animate="curtain"].visible .barbers__name {
 .reviews__track {
   position: relative;
   flex: 1;
+  min-width: 0;
   min-height: 220px;
+  /* Every review sits in this one cell, so the tallest one sets the height
+     and the page below never moves when the review changes */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .reviews__card {
@@ -1440,6 +1463,15 @@ html.js [data-animate="curtain"].visible .barbers__name {
   border-radius: 2px;
   padding: 2.5rem 2.75rem;
   text-align: center;
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  visibility: hidden;
+}
+
+.reviews__card--current {
+  visibility: visible;
 }
 
 .reviews__stars {
@@ -1456,6 +1488,7 @@ html.js [data-animate="curtain"].visible .barbers__name {
   line-height: 1.65;
   color: #EFEBE4;
   margin-bottom: 1.5rem;
+  overflow-wrap: break-word;
 }
 
 .reviews__meta {
@@ -1571,6 +1604,34 @@ html.js [data-animate="curtain"].visible .barbers__name {
   gap: 0.75rem;
 }
 
+/* ---------- Tap area ----------
+   Small links keep their look and their place in the layout; an invisible
+   ::before stretches the clickable area to at least 44px. */
+.reviews__all,
+.locations__link,
+.cta__tel,
+.footer__phone,
+.hero__mobile-reviews {
+  position: relative;
+}
+
+.reviews__all::before,
+.locations__link::before,
+.cta__tel::before,
+.footer__phone::before,
+.hero__mobile-reviews::before {
+  content: '';
+  position: absolute;
+  inset: -12px 0; /* text lines here are 20 to 26px tall */
+}
+
+/* side by side with 20 to 24px between them, so there is room to widen too */
+.locations__link::before,
+.footer__phone::before { inset: -12px -8px; }
+
+/* phone numbers wrap onto two lines 24px apart: keep the areas from overlapping */
+.footer__phone::before { top: -10px; bottom: -10px; }
+
 @media (max-width: 640px) {
   .reviews__stage {
     gap: 0.6rem;
@@ -1579,9 +1640,16 @@ html.js [data-animate="curtain"].visible .barbers__name {
     padding: 2rem 1.5rem;
   }
   .reviews__arrow {
+    position: relative;
     width: 36px;
     height: 36px;
     font-size: 1.3rem;
+  }
+  /* 36px circle, 44px tap area: 34px inside the border + 5px each side */
+  .reviews__arrow::before {
+    content: '';
+    position: absolute;
+    inset: -5px;
   }
 }
 
@@ -1752,14 +1820,15 @@ html.js .gallery__item-inner[data-animate="zoom-in"] {
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   display: grid;
+  /* A definite cell: against an auto row the image's max-height never applies */
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
   padding: 5rem 5rem;
   cursor: zoom-out;
   opacity: 0;
   visibility: hidden;
-  transition:
-    opacity    var(--t-modal) var(--ease-out),
-    visibility var(--t-modal) var(--ease-out);
+  /* visibility flips at once on open: a box that is still hidden cannot take focus */
+  transition: opacity var(--t-modal) var(--ease-out);
 }
 
 /* Close — exits faster on --ease-in; visibility flips after the fade */
@@ -1951,6 +2020,13 @@ html.js .locations__card[data-animate].visible:active {
   transition-delay: 0s !important;
 }
 
+/* Grid children default to min-width auto, so wide content (the map canvas)
+   could push a column past its share of the card */
+.locations__info,
+.locations__map {
+  min-width: 0;
+}
+
 .locations__info {
   padding: 2.5rem;
   display: flex;
@@ -2005,7 +2081,7 @@ html.js .locations__card[data-animate].visible:active {
 }
 
 .locations__map {
-  min-height: 200px; /* -20% per Daniel */
+  min-height: 200px;
   background-color: #2A2421;
 }
 
@@ -2084,7 +2160,7 @@ html.js .cta__title:not(.visible) .char {
   letter-spacing: 0.15em;
   text-transform: uppercase;
   padding: 18px 56px;
-  background-color: var(--color-accent);
+  background-color: var(--color-accent-fill);
   color: #fff;
   min-height: 56px;
   border-radius: 2px;
@@ -2189,8 +2265,8 @@ html.js .cta__title:not(.visible) .char {
 
 .cta__social:hover {
   color: #fff;
-  border-color: var(--color-accent);
-  background-color: var(--color-accent);
+  border-color: var(--color-accent-fill);
+  background-color: var(--color-accent-fill);
   transform: translateY(-3px) rotate(-3deg);
 }
 
@@ -2309,15 +2385,16 @@ html.js .cta__social[aria-disabled="true"][data-animate].visible {
 
 .footer__socials {
   display: flex;
-  gap: 1rem;
+  gap: 0.75rem; /* 44px targets: icons stay 56px apart, */
+  margin: -2px 0; /* and the row keeps its 40px height */
 }
 
 .footer__socials a {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   color: rgba(232, 228, 222, 0.72);
   transition:
     color     0.35s var(--ease-smooth),
@@ -2338,7 +2415,7 @@ html.js .cta__social[aria-disabled="true"][data-animate].visible {
 .footer__copy {
   font-family: var(--font-body);
   font-size: 0.85rem;
-  color: rgba(232, 228, 222, 0.5);
+  color: rgba(232, 228, 222, 0.55);
 }
 
 /* ============================================================
@@ -2361,7 +2438,7 @@ html.js .cta__social[aria-disabled="true"][data-animate].visible {
   color: var(--color-gold-light);
 }
 
-@media (max-width: 768px) {
+@media (max-width: 767px) {
   /* the mobile CTA block carries its own reviews link below the fold buttons */
   .hero__reviews-link {
     display: none;
@@ -2382,7 +2459,7 @@ html.js .cta__social[aria-disabled="true"][data-animate].visible {
   display: none;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 767px) {
   .hero__mobile-cta {
     display: block;
     margin-top: 1.75rem;
@@ -2396,7 +2473,7 @@ html.js .cta__social[aria-disabled="true"][data-animate].visible {
   width: 100%;
   min-height: 48px;
   padding: 12px 24px;
-  background-color: var(--color-accent);
+  background-color: var(--color-accent-fill);
   color: #fff;
   font-family: var(--font-heading);
   font-weight: 700;
@@ -2448,13 +2525,13 @@ html.js .cta__social[aria-disabled="true"][data-animate].visible {
 
 /* ============================================================
    STICKY MOBILE CTA BAR: fixed bottom, visible from first paint
-   at <= 768, hidden while the burger menu is open.
+   below 768, hidden while the burger menu is open.
    ============================================================ */
 .sticky-cta {
   display: none;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 767px) {
   .sticky-cta {
     display: flex;
     position: fixed;
@@ -2491,8 +2568,8 @@ html.js .cta__social[aria-disabled="true"][data-animate].visible {
 
 .sticky-cta__btn--primary {
   flex: 1.4;
-  background-color: var(--color-accent);
-  border-color: var(--color-accent);
+  background-color: var(--color-accent-fill);
+  border-color: var(--color-accent-fill);
   color: #fff;
   font-weight: 600;
   text-transform: uppercase;
@@ -2520,6 +2597,25 @@ html.js .cta__social[aria-disabled="true"][data-animate].visible {
 
   .nav__burger {
     display: flex;
+  }
+
+  .nav-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 990; /* over the page and the sticky bar, under the header that holds the menu */
+    background-color: rgba(15, 13, 11, 0.7);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity    0.25s var(--ease-in),
+      visibility 0s 0.25s;
+  }
+
+  body.menu-open .nav-backdrop {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity var(--t-modal) var(--ease-out);
   }
 
   .nav__menu {
@@ -2593,6 +2689,14 @@ html.js .cta__social[aria-disabled="true"][data-animate].visible {
   .nav__menu .nav__link {
     color: #E8E4DE;
     font-size: 1rem;
+  }
+
+  /* the link box is 34px tall: 6px more above and below makes a 45px tap area.
+     Rows are 57px apart, so the areas never meet. */
+  .nav__menu .nav__link::before {
+    content: '';
+    position: absolute;
+    inset: -6px 0;
   }
 
   .nav__menu .nav__link::after {
@@ -2672,8 +2776,8 @@ html.js .cta__social[aria-disabled="true"][data-animate].visible {
   .lightbox__prev,
   .lightbox__next {
     font-size: 2.2rem;
-    min-width: 40px;
-    min-height: 40px;
+    min-width: 44px;
+    min-height: 44px;
   }
 }
 

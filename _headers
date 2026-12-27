@@ -1,0 +1,14 @@
+# Netlify response headers. scripts/deploy.sh copies this file into the publish folder.
+#
+# No X-Frame-Options here, on purpose: Yandex Metrika replays visits (webvisor)
+# and draws click maps by opening the site in a frame, and that header would
+# block it. frame-ancestors keeps everyone else out. The Metrika hosts are the
+# list from yandex.ru/support/metrica/code/install-counter-csp.html (2026-12-27).
+#
+# The policy holds frame-ancestors only. Limiting scripts would need a browser
+# test with Yandex Maps first.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), payment=()
+  Content-Security-Policy: frame-ancestors 'self' webvisor.com *.webvisor.com metrika.yandex.ru analytics.yandex.by analytics.yandex.com analytics.yandex.com.tr analytics.yandex.kz analytics.yandex.ru metr.yandex.by metr.yandex.com metr.yandex.com.tr metr.yandex.kz metr.yandex.ru metrica.ya.ru metrica.yandex metrica.yandex.by metrica.yandex.com metrica.yandex.com.tr metrica.yandex.kz metrica.yandex.ru metrika.ya.ru metrika.yandex metrika.yandex.by metrika.yandex.com metrika.yandex.com.tr metrika.yandex.kz metrika.yandex.uz

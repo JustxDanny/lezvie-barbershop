@@ -6,8 +6,11 @@
 (function () {
   'use strict';
 
-  /* All new hidden states are scoped under html.js — no-JS never hides content */
-  document.documentElement.classList.add('js');
+  /* All new hidden states are scoped under html.js — no-JS never hides content.
+     If the failsafe in preloader.js already released the page (this file came
+     too late), what the visitor is reading must not be hidden again. */
+  var RELEASED = !!window.__lezvieReleased;
+  if (!RELEASED) document.documentElement.classList.add('js');
 
   /* No @property (Safari <16.4) — border beam degrades to a static gold border */
   if (!('CSSPropertyRule' in window)) {
@@ -66,15 +69,25 @@
     }
   }
 
+  /* No reveal possible: show the content without the animation */
+  function showNow(nodes) {
+    Array.prototype.forEach.call(nodes, function (el) { el.classList.add('visible'); });
+  }
+
   /* Observe nodes, grouped by data-io threshold override (shared observer per threshold) */
   function observeReveals(nodes) {
     if (!nodes || !nodes.length) return;
+    if (!('IntersectionObserver' in window)) { showNow(nodes); return; }
     var groups = {};
     Array.prototype.forEach.call(nodes, function (el) {
       applyRevealDelay(el);
       var t = parseFloat(el.getAttribute('data-io')) || 0.12;
-      if (!groups[t]) groups[t] = makeRevealObserver(t);
-      groups[t].observe(el);
+      /* The page ends with the footer: its last lines can never climb past the
+         default 60px bottom inset, so they would stay hidden for good */
+      var margin = el.closest('.footer') ? '0px' : undefined;
+      var key = t + '|' + margin;
+      if (!groups[key]) groups[key] = makeRevealObserver(t, margin);
+      groups[key].observe(el);
     });
   }
 
@@ -128,7 +141,7 @@
 
   /* Scroll-triggered splits: [data-split="words|chars"] — .split unlocks the parent */
   function initSplitReveal() {
-    if (RM.matches) return; // blocks reveal whole — CSS kill-switch keeps them visible
+    if (RM.matches || RELEASED) return; // blocks reveal whole — CSS kill-switch keeps them visible
     document.querySelectorAll('[data-split]').forEach(function (el) {
       if (el.classList.contains('split')) return;
       splitElement(el, el.getAttribute('data-split'));
@@ -139,7 +152,7 @@
   /* Hero tagline keeps its keyframe animation path (wordReveal stagger) */
   function initHeroTagline() {
     if (!heroTagline) return;
-    if (RM.matches) return; // reveals as a whole block
+    if (RM.matches || RELEASED) return; // reveals as a whole block
 
     var spans = splitElement(heroTagline, 'words');
     spans.forEach(function (span, i) {
@@ -279,29 +292,58 @@
   function initBurger() {
     if (!navBurger || !navMenu) return;
 
-    function closeMenu() {
-      navMenu.classList.remove('open');
-      navBurger.classList.remove('active');
-      navBurger.setAttribute('aria-expanded', 'false');
-      document.body.classList.remove('menu-open'); /* hides the sticky CTA bar */
-      document.body.style.overflow = '';
+    var backdrop   = document.getElementById('navBackdrop');
+    var behind     = document.querySelectorAll('main, .footer');
+    var items      = Array.prototype.slice.call(navMenu.querySelectorAll('.nav__link, .nav__cta'));
+    var focusables = [navBurger].concat(items); // the burger is the close button
+    var labelOpen  = navBurger.getAttribute('aria-label');
+    var labelClose = navBurger.getAttribute('data-label-close') || labelOpen;
+
+    function isOpen() { return navMenu.classList.contains('open'); }
+
+    function setMenu(open) {
+      navMenu.classList.toggle('open', open);
+      navBurger.classList.toggle('active', open);
+      navBurger.setAttribute('aria-expanded', String(open));
+      navBurger.setAttribute('aria-label', open ? labelClose : labelOpen);
+      document.body.classList.toggle('menu-open', open); /* shows the backdrop, hides the sticky CTA bar */
+      document.body.style.overflow = open ? 'hidden' : '';
+      Array.prototype.forEach.call(behind, function (el) {
+        if (open) el.setAttribute('inert', '');
+        else el.removeAttribute('inert');
+      });
+      // On open too: Safari does not focus a button on tap
+      navBurger.focus({ preventScroll: true });
     }
 
-    navBurger.addEventListener('click', function () {
-      var isOpen = navMenu.classList.toggle('open');
-      navBurger.classList.toggle('active', isOpen);
-      navBurger.setAttribute('aria-expanded', String(isOpen));
-      document.body.classList.toggle('menu-open', isOpen);
-      document.body.style.overflow = isOpen ? 'hidden' : '';
+    function closeMenu() { if (isOpen()) setMenu(false); }
+
+    navBurger.addEventListener('click', function () { setMenu(!isOpen()); });
+    items.forEach(function (link) { link.addEventListener('click', closeMenu); });
+    if (backdrop) backdrop.addEventListener('click', closeMenu);
+
+    // The header bar stays above the backdrop, a tap on it counts as outside too
+    if (nav) nav.addEventListener('click', function (e) {
+      if (!navMenu.contains(e.target) && !navBurger.contains(e.target)) closeMenu();
     });
 
-    navMenu.querySelectorAll('.nav__link, .nav__cta').forEach(function (link) {
-      link.addEventListener('click', closeMenu);
-    });
+    // From 768 up there is no burger to close it with (tablet turned sideways)
+    window.addEventListener('resize', function () {
+      if (window.innerWidth >= 768) closeMenu();
+    }, { passive: true });
 
-    // Close on escape
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && navMenu.classList.contains('open')) closeMenu();
+      if (!isOpen()) return;
+      if (e.key === 'Escape') { closeMenu(); return; }
+      if (e.key !== 'Tab') return;
+
+      // Focus goes round the burger and the menu, never to the page behind
+      var idx  = focusables.indexOf(document.activeElement);
+      var last = focusables.length - 1;
+      e.preventDefault();
+      var next = e.shiftKey ? (idx <= 0 ? last : idx - 1)
+                            : (idx === last ? 0 : idx + 1);
+      focusables[next].focus();
     });
   }
 
@@ -438,7 +480,7 @@
       el.style.alignItems     = 'center';
       el.style.justifyContent = 'center';
       el.style.fontFamily     = 'var(--font-body)';
-      el.style.color          = 'var(--color-text-muted)';
+      el.style.color          = 'rgba(232, 228, 222, 0.72)';
       el.style.fontSize       = '0.9rem';
       el.style.padding        = '1rem';
       el.style.textAlign      = 'center';
@@ -453,19 +495,39 @@
       var lon     = parseFloat(el.getAttribute('data-lon'));
       var address = el.getAttribute('data-address') || '';
 
-      var map = new ymaps.Map(el, {
-        center: [lat, lon],
-        zoom: 16,
-        controls: ['zoomControl']
-      });
+      /* The fallback text and its inline styles must go before the map measures
+         the box, or the address stays beside the map and pushes it aside */
+      el.textContent = '';
+      el.removeAttribute('style');
 
-      map.geoObjects.add(new ymaps.Placemark([lat, lon], {
-        balloonContent: address
-      }, {
-        preset: 'islands#darkOrangeIcon'
-      }));
+      try {
+        /* The stock zoom buttons start 108 px down. A phone map is 160 px high,
+           so the minus button was cut and sat on the "open in Yandex Maps" button.
+           A short map gets the two small buttons at the top instead. */
+        var short = el.clientHeight < 220;
+        var map = new ymaps.Map(el, {
+          center: [lat, lon],
+          zoom: 16,
+          controls: short ? [] : ['zoomControl']
+        });
+        if (short) {
+          map.controls.add('zoomControl', {
+            size: 'small',
+            float: 'none',
+            position: { top: 10, left: 10 }
+          });
+        }
 
-      map.behaviors.disable('scrollZoom');
+        map.geoObjects.add(new ymaps.Placemark([lat, lon], {
+          balloonContent: address
+        }, {
+          preset: 'islands#darkOrangeIcon'
+        }));
+
+        map.behaviors.disable('scrollZoom');
+      } catch (err) {
+        fallback(el); // no map after all: put the address back
+      }
     }
 
     function whenReady() {
@@ -525,7 +587,25 @@
   /* ==========================================================
      7. SMOOTH SCROLL
      ========================================================== */
+  /* Sections skipped by content-visibility report a placeholder height, so a
+     target measured through them is wrong and moves while we scroll to it.
+     Rendering them all settles the layout; the first paint, which is what
+     content-visibility is there for, is over by then. The containment it
+     brought along stays, so the sections paint exactly as before. */
+  function renderAllSections() {
+    if (!('contentVisibility' in document.documentElement.style)) return;
+    document.querySelectorAll('main > section:not(.hero)').forEach(function (section) {
+      section.style.contain = 'content';
+      section.style.contentVisibility = 'visible';
+    });
+  }
+
   function initSmoothScroll() {
+    window.addEventListener('load', function () {
+      if ('requestIdleCallback' in window) window.requestIdleCallback(renderAllSections, { timeout: 2000 });
+      else setTimeout(renderAllSections, 500);
+    });
+
     document.querySelectorAll('a[href^="#"]').forEach(function (link) {
       link.addEventListener('click', function (e) {
         var href = this.getAttribute('href');
@@ -538,6 +618,7 @@
         var target = document.querySelector(href);
         if (target) {
           e.preventDefault();
+          renderAllSections(); // a click can come before the idle pass
           var offsetTop = target.getBoundingClientRect().top + window.scrollY - 72;
           window.scrollTo({ top: offsetTop, behavior: RM.matches ? 'auto' : 'smooth' });
         }
@@ -701,6 +782,7 @@
     document.querySelectorAll('.services__row').forEach(function (row) {
       var btn = row.querySelector('button.services__row-head');
       if (!btn) return;
+      if (RELEASED) { btn.setAttribute('aria-expanded', 'true'); return; } // CSS keeps them all open
       btn.addEventListener('click', function () {
         var open = row.classList.toggle('is-open');
         btn.setAttribute('aria-expanded', String(open));
@@ -712,7 +794,7 @@
      the final value, so no-JS and RM both show it untouched. */
   function initPriceTickers() {
     var prices = document.querySelectorAll('.services__price[data-ticker]');
-    if (!prices.length) return;
+    if (!prices.length || RELEASED) return; // already on screen, do not count again
 
     function run(el) {
       var target = parseInt(el.getAttribute('data-ticker'), 10);
@@ -747,8 +829,8 @@
   /* ==========================================================
      7b. GOAL TRACKING: delegated clicks -> Metrica reachGoal.
      Inert until window.LEZVIE_METRICA_ID is set (the Metrica
-     snippet stays commented out in index.html until Daniel
-     supplies the counter id). Never throws when Metrica is absent.
+     snippet stays commented out in index.html until there
+     is a counter id). Never throws when Metrica is absent.
      ========================================================== */
   function initGoalTracking() {
     var METRICA_ID = window.LEZVIE_METRICA_ID || null;
@@ -804,26 +886,42 @@
   /* ==========================================================
      INIT
      ========================================================== */
+  /* One broken step must not take the rest of the page down with it */
+  function runStep(step, onFail) {
+    try {
+      step();
+    } catch (err) {
+      if (window.console && console.error) console.error('[lezvie] init step failed:', step.name, err);
+      if (onFail) runStep(onFail);
+    }
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
-    initHeroTagline();
-    initSplitReveal();
-    initNav();
-    initScrollSpy();
-    initBurger();
-    initNavCtaShine();
-    initScrollAnimations();
-    initParallax();
-    initSmoothScroll();
-    initMagnetic();
-    initRipple();
-    initCtaShimmer();
-    initSpotlight();
-    initBeamPause();
-    initServiceRows();
-    initPriceTickers();
-    initMaps();
-    initGoalTracking();
-    revealBody();
+    runStep(initHeroTagline);
+    runStep(initSplitReveal);
+    runStep(initNav);
+    runStep(initScrollSpy);
+    runStep(initBurger);
+    runStep(initNavCtaShine);
+    runStep(initScrollAnimations, function () {
+      showNow(document.querySelectorAll('[data-animate]'));
+    });
+    runStep(initParallax);
+    runStep(initSmoothScroll);
+    runStep(initMagnetic);
+    runStep(initRipple);
+    runStep(initCtaShimmer);
+    runStep(initSpotlight);
+    runStep(initBeamPause);
+    runStep(initServiceRows);
+    runStep(initPriceTickers);
+    runStep(initMaps);
+    runStep(initGoalTracking);
+    runStep(revealBody);
   });
+
+  /* Last line on purpose: tells the failsafe in preloader.js that this file
+     parsed, ran to the end and will reveal the page itself */
+  window.__lezvieMainReady = true;
 
 })();

@@ -119,9 +119,28 @@ PLACEHOLDERS = [
     ("+7-912-757-48-48", "{{TELEFON_1}}"),
     ("+7-912-026-10-10", "{{TELEFON_2}}"),
     ("2ГИС · 4.9 ★ · 360+ ОТЗЫВОВ", "{{REYTINQ_SETIRI}}"),
-    ("1000₽", "{{QIYMET_1}}"),
-    ("1800₽", "{{QIYMET_2}}"),
 ]
+
+
+def placeholder_prices(s):
+    """Turn every rouble price in the ledger into {{QIYMET_n}}, n = row number.
+
+    Matched by markup, not by amount, so a new RU price list needs no edit here.
+    Prices inside running text are not covered, build() warns about those. The data-ticker attributes go
+    too: main.js counts up to that number and would overwrite the placeholder.
+    """
+    n = 0
+
+    def sub(_):
+        nonlocal n
+        n += 1
+        return '<span class="services__price">{{QIYMET_%d}}</span>' % n
+
+    s = re.sub(
+        r'<span class="services__price" data-ticker="\d+" data-suffix="₽">\d+₽</span>',
+        sub, s)
+    print("prices turned into placeholders:", n)
+    return s
 
 
 def build():
@@ -162,7 +181,8 @@ def build():
         s, count=1, flags=re.S,
     )
 
-    # 5. copy + placeholders
+    # 5. prices, then copy + placeholders
+    s = placeholder_prices(s)
     missed = []
     for old, new in COPY + STAFF + PLACEHOLDERS:
         if old in s:
@@ -179,6 +199,9 @@ def build():
         print("\n!! %d strings not found in source (RU page changed?):" % len(missed))
         for m in missed:
             print("   ", m[:70])
+    roubles = re.findall(r"\d+ ?₽", s)
+    if roubles:
+        print("\n!! rouble amounts left in the page, reword these:", roubles)
     left = re.findall(r"[А-Яа-яЁё]{3,}", re.sub(r"<!--.*?-->", "", s, flags=re.S))
     if left:
         print("\n!! Cyrillic left in visible markup, check these:", sorted(set(left))[:15])

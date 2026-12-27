@@ -35,35 +35,54 @@
     { name: 'Ильнур Хайруллин',   text: 'Хожу к мастеру своего дела Рашаду — ребята знают своё дело.' }
   ];
 
+  var HISTORY_MAX = 20; // how far back the "previous" arrow can walk
+
   var trackEl, progressEl, prevBtn, nextBtn;
+  var cards = [];        // one per review, all stacked in the same grid cell
   var bag = [];
-  var lastIndex = -1;
-  var currentIndex = 0;
+  var shown = [];        // review indexes in the order they were on screen
+  var shownAt = -1;      // where we are in that history
+  var currentIndex = -1;
   var timer = null;
-  var paused = false;
-  var transitioning = false; // hard lock — only one card may ever be settled/visible at a time
+  var transitioning = false; // hard lock — never start a swap while one is running
+
+  /* Why autoplay is on hold. Kept apart, so that ending one reason (the finger
+     lifts) cannot cancel another (the block is off screen). */
+  var holds = { offscreen: false, hover: false, focus: false, touch: false };
 
   /* ---------- Shuffle-bag rotation — no repeat until every review has played,
-     and no repeat across the reshuffle boundary either ---------- */
+     and never the one already on screen ---------- */
   function refillBag() {
     bag = REVIEWS.map(function (_, i) { return i; });
     for (var i = bag.length - 1; i > 0; i--) {
       var j = Math.floor(Math.random() * (i + 1));
       var tmp = bag[i]; bag[i] = bag[j]; bag[j] = tmp;
     }
-    // bag.pop() serves from the end — if that would repeat lastIndex, swap it out
-    if (bag.length > 1 && bag[bag.length - 1] === lastIndex) {
-      var swapWith = Math.floor(Math.random() * (bag.length - 1));
-      var t = bag[bag.length - 1];
-      bag[bag.length - 1] = bag[swapWith];
-      bag[swapWith] = t;
-    }
   }
 
   function nextFromBag() {
-    if (!bag.length) refillBag();
-    lastIndex = bag.pop();
-    return lastIndex;
+    var index;
+    do {
+      if (!bag.length) refillBag();
+      index = bag.pop();
+    } while (index === currentIndex && REVIEWS.length > 1);
+    return index;
+  }
+
+  /* Back walks the reviews already shown; forward replays them, then draws a new one */
+  function pick(dir) {
+    if (dir < 0) {
+      if (shownAt > 0) shownAt--;
+      else shown.unshift(nextFromBag()); // nothing earlier: a new one goes in front
+    } else {
+      if (shownAt === shown.length - 1) shown.push(nextFromBag());
+      shownAt++;
+    }
+    if (shown.length > HISTORY_MAX) {
+      if (dir < 0) shown.pop();
+      else { shown.shift(); shownAt--; }
+    }
+    return shown[shownAt];
   }
 
   /* ---------- Render ---------- */
@@ -99,90 +118,88 @@
     return card;
   }
 
-  function showCard(dir) {
-    if (!trackEl) return;
-    var review = REVIEWS[currentIndex];
-    var incoming = buildCard(review);
-    // querySelectorAll, not querySelector — sweeps up EVERY existing card, not
-    // just the first, so a stray leftover can never linger next to a new one
-    var outgoingEls = Array.prototype.slice.call(trackEl.querySelectorAll('.reviews__card'));
+  function showCard(index, dir) {
+    var outgoing = cards[currentIndex];
+    var incoming = cards[index];
+    currentIndex = index;
+    incoming.classList.add('reviews__card--current');
 
-    if (!outgoingEls.length || RM.matches || !('animate' in Element.prototype)) {
-      trackEl.innerHTML = '';
-      trackEl.appendChild(incoming);
+    if (!outgoing || outgoing === incoming || RM.matches || !('animate' in Element.prototype)) {
+      if (outgoing && outgoing !== incoming) outgoing.classList.remove('reviews__card--current');
       restartProgress();
       return;
     }
 
-    dir = dir || 1;
     transitioning = true;
-    incoming.style.position = 'absolute';
-    incoming.style.inset = '0';
-    incoming.style.opacity = '0';
-    trackEl.appendChild(incoming);
 
-    outgoingEls.forEach(function (outgoing) {
-      if (outgoing.getAnimations) {
-        outgoing.getAnimations().forEach(function (a) { a.cancel(); });
-      }
-      outgoing.animate(
-        [{ opacity: 1, transform: 'translateX(0)' },
-         { opacity: 0, transform: 'translateX(' + (dir * -18) + 'px)' }],
-        { duration: 220, easing: EASE_IN, fill: 'forwards' }
-      ).finished.then(function () {
-        if (outgoing.parentNode) outgoing.parentNode.removeChild(outgoing);
-      }).catch(function () {
-        if (outgoing.parentNode) outgoing.parentNode.removeChild(outgoing);
-      });
-    });
+    var leave = outgoing.animate(
+      [{ opacity: 1, transform: 'translateX(0)' },
+       { opacity: 0, transform: 'translateX(' + (dir * -18) + 'px)' }],
+      { duration: 220, easing: EASE_IN, fill: 'forwards' });
+    function left() {
+      outgoing.classList.remove('reviews__card--current');
+      leave.cancel(); // the card is hidden now, drop the forwards fill for its next turn
+    }
+    leave.finished.then(left, left);
 
+    function unlock() { transitioning = false; }
     incoming.animate(
       [{ opacity: 0, transform: 'translateX(' + (dir * 18) + 'px)' },
        { opacity: 1, transform: 'translateX(0)' }],
       { duration: 320, delay: 100, easing: EASE_OUT, fill: 'backwards' }
-    ).finished.then(function () {
-      incoming.style.position = '';
-      incoming.style.inset = '';
-      incoming.style.opacity = '';
-      transitioning = false;
-    }).catch(function () {
-      transitioning = false;
-    });
+    ).finished.then(unlock, unlock);
 
     restartProgress();
   }
 
+  /* Returns false when ignored: never overlap two swaps */
   function step(dir) {
-    if (transitioning) return; // ignore clicks/ticks mid-transition — never overlap two active cards
-    currentIndex = nextFromBag();
-    showCard(dir);
+    if (transitioning) return false;
+    showCard(pick(dir), dir);
+    return true;
   }
 
-  /* ---------- Autoplay progress bar (CSS-driven, restarted per cycle) ---------- */
+  /* ---------- Autoplay + its progress bar, always started and stopped together ---------- */
+  function isHeld() {
+    return holds.offscreen || holds.hover || holds.focus || holds.touch;
+  }
+
+  function progressBar() {
+    return progressEl ? progressEl.firstElementChild : null;
+  }
+
   function restartProgress() {
-    if (!progressEl || RM.matches) return;
-    var bar = progressEl.firstElementChild;
-    if (!bar) return;
+    var bar = progressBar();
+    if (!bar || RM.matches) return;
     bar.classList.remove('reviews__progress-fill--run');
     // Force reflow so the animation restarts from 0
     void bar.offsetWidth;
     bar.classList.add('reviews__progress-fill--run');
+    bar.style.animationPlayState = isHeld() ? 'paused' : 'running';
   }
 
   function scheduleNext() {
     clearTimeout(timer);
-    if (RM.matches) return;
+    if (RM.matches || isHeld()) return;
     timer = setTimeout(function () {
-      if (!paused) step(1);
+      step(1);
       scheduleNext();
     }, AUTOPLAY_MS);
   }
 
-  function setPaused(state) {
-    paused = state;
-    if (progressEl) {
-      var bar = progressEl.firstElementChild;
-      if (bar) bar.style.animationPlayState = state ? 'paused' : 'running';
+  function setHold(reason, on) {
+    var before = isHeld();
+    holds[reason] = on;
+    var now = isHeld();
+    if (now === before) return;
+    if (now) {
+      clearTimeout(timer);
+      var bar = progressBar();
+      if (bar) bar.style.animationPlayState = 'paused';
+    } else {
+      // A full turn again: the visitor may still be reading
+      restartProgress();
+      scheduleNext();
     }
   }
 
@@ -196,20 +213,42 @@
     prevBtn = stage ? stage.querySelector('.reviews__arrow--prev') : null;
     nextBtn = stage ? stage.querySelector('.reviews__arrow--next') : null;
 
-    currentIndex = nextFromBag();
-    var first = buildCard(REVIEWS[currentIndex]);
-    trackEl.appendChild(first);
-    restartProgress();
+    // All of them at once: the tallest one sets the height, so nothing below moves
+    cards = REVIEWS.map(function (review) {
+      var card = buildCard(review);
+      trackEl.appendChild(card);
+      return card;
+    });
+    showCard(pick(1), 1);
 
-    if (prevBtn) prevBtn.addEventListener('click', function () { step(-1); scheduleNext(); });
-    if (nextBtn) nextBtn.addEventListener('click', function () { step(1);  scheduleNext(); });
+    if (prevBtn) prevBtn.addEventListener('click', function () { if (step(-1)) scheduleNext(); });
+    if (nextBtn) nextBtn.addEventListener('click', function () { if (step(1))  scheduleNext(); });
+
+    // A finger on the card holds it. Reading is not over while it is down.
+    trackEl.addEventListener('touchstart', function () { setHold('touch', true); }, { passive: true });
+    ['touchend', 'touchcancel'].forEach(function (type) {
+      trackEl.addEventListener(type, function (e) {
+        if (!e.touches.length) setHold('touch', false);
+      }, { passive: true });
+    });
 
     var section = document.getElementById('reviews');
     if (section) {
-      section.addEventListener('mouseenter', function () { setPaused(true); });
-      section.addEventListener('mouseleave', function () { setPaused(false); });
-      section.addEventListener('focusin',  function () { setPaused(true); });
-      section.addEventListener('focusout', function () { setPaused(false); });
+      // Mouse only: after a tap, phones report a hover that never ends
+      section.addEventListener('pointerenter', function (e) {
+        if (e.pointerType === 'mouse') setHold('hover', true);
+      });
+      section.addEventListener('pointerleave', function () { setHold('hover', false); });
+      section.addEventListener('focusin',  function () { setHold('focus', true); });
+      section.addEventListener('focusout', function (e) {
+        if (!section.contains(e.relatedTarget)) setHold('focus', false);
+      });
+
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (entries) {
+          setHold('offscreen', !entries[entries.length - 1].isIntersecting);
+        }).observe(section);
+      }
     }
 
     scheduleNext();

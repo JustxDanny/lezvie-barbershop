@@ -18,6 +18,19 @@ re-running the script, so the two never drift apart.
 | Domain, hosting | not decided |
 | Photos | not received |
 
+## Before the next build (27.12.2026)
+
+The Russian page no longer carries Instagram: the logo and the links are a legal risk in
+Russia, not in Azerbaijan. `build-az.py` took the Instagram icons from that page, so a
+rebuild now drops both of them here and prints the URL under "strings not found in source".
+The tracked `AZ/index.html` still has them only because it was not rebuilt. Two things to do
+in `build-az.py` before the next run:
+
+1. Insert the header and footer Instagram icons itself. Check after a rebuild:
+   `grep -c 'aria-label="Instagram"' AZ/index.html` prints 2.
+2. Bring its `COPY` map up to the 12 prices the Russian page has had since 27.12.2026. It
+   still maps the old three.
+
 ## What is missing, and nobody should guess it
 
 Every `{{PLACEHOLDER}}` in `AZ/index.html` is a fact we do not have. Search the
