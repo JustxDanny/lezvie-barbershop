@@ -820,7 +820,7 @@
       step();
     } catch (err) {
       if (window.console && console.error) console.error('[lezvie] init step failed:', step.name, err);
-      if (onFail) onFail();
+      if (onFail) runStep(onFail);
     }
   }
 
