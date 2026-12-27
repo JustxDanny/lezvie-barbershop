@@ -359,7 +359,9 @@ html.js body.is-ready .nav {
   transform: none;
 }
 
-.nav--solid {
+/* Without html.js nothing adds .nav--solid on scroll, so the header is solid from the start */
+.nav--solid,
+html:not(.js) .nav {
   /* Matches the УСЛУГИ block (--color-dark-warm) — no white bar on scroll */
   background-color: rgba(21, 17, 14, 0.9);
   backdrop-filter: saturate(160%) blur(14px);
